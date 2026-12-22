@@ -62,14 +62,14 @@ API: `GET /health`, `POST /ingest`, `POST /ask`.
 
 Last local run: BM25 lane only (`MMRAG_USE_DENSE=0`, rerank off, CLIP off). 3 PDFs, **1,451 chunks** (682 text, 709 table, 22 image, 38 caption). 21 gold questions.
 
-| Check | Result |
-|---|---|
-| Document Recall@5 / MRR / nDCG@5 | 1.000 / 1.000 / 1.000 |
-| Span hit@5 | 0.833 |
-| Answer contains gold fact | 0.611 |
-| Citation precision | 0.824 |
-| Kind hit@5 | 0.833 |
-| Refusal on 3 out-of-corpus questions | 1.000 |
+| Check | Result | n |
+|---|---|---|
+| Document Recall@5 / MRR / nDCG@5 | 1.000 / 1.000 / 1.000 | 18 answerable |
+| Span hit@5 | 15 of 18 (0.833) | 18 answerable |
+| Answer contains gold fact | 11 of 18 (0.611) | 18 answerable |
+| Citation precision | 0.824 | 18 answerable |
+| Kind hit@5 | 15 of 18 (0.833) | 18 answerable |
+| Refusal on out-of-corpus questions | 3 of 3 (1.000) | 3 |
 
 Document recall is easy on a 3-PDF set. Span hit and answer contains are the stricter numbers. Extractive answering still misses some paraphrases and figure/table wording. MiniLM, CLIP, and the cross-encoder were not part of this measured run.
 

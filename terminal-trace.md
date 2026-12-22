@@ -16,3 +16,5 @@
 - `pytest -q`: 13 passed.
 - BM25 eval: document Recall@5 1.000, span hit@5 0.833, answer contains 0.611, refusal 1.000.
 - Dense / CLIP / rerank left off because MiniLM is not installed in this venv.
+- Recheck with `MMRAG_USE_CLIP=0` and `MMRAG_USE_RERANK=0`: span 15 of 18, contains 11 of 18, kind 15 of 18, refusal 3 of 3.
+- `pytest -q`: 13 passed.
