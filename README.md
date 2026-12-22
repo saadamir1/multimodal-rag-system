@@ -1,28 +1,40 @@
 # Multimodal RAG
 
-PDF question answering over **text, tables, and images**. Retrieval is hybrid. Answers carry citations. Eval is a first-class command, not a notebook screenshot.
+Cited question answering over real NIST PDFs. The index keeps **text, tables, figures, and captions**. Retrieval is hybrid. Answers carry `[source:chunk_id]`. Eval is a command, not a notebook screenshot.
 
-This is a rebuild of the earlier assignment notebook, which still lives in [`notebooks/assignment-multimodal-rag.ipynb`](notebooks/assignment-multimodal-rag.ipynb).
+The original CLIP + MiniLM experiment is still in [`notebooks/legacy-multimodal-rag.ipynb`](notebooks/legacy-multimodal-rag.ipynb). This repo keeps that stack and adds layout-aware ingest, hybrid fusion, and a gold harness.
 
 ## What it does
 
-1. Parse a folder of PDFs with PyMuPDF.
-2. Keep three chunk types: prose, tables with headers repeated, and figures.
-3. Retrieve with **BM25 + dense vectors**, fused by reciprocal rank fusion.
-4. Optionally rerank with a MiniLM cross-encoder, and search figures with CLIP.
-5. Answer from the retrieved chunks and cite `[source:chunk_id]`.
-6. Refuse when the top hit does not share enough content words with the question.
-7. Score retrieval (`Recall@k`, `MRR`, `nDCG@k`) separately from answers.
+1. Download three public NIST PDFs, or ingest your own folder.
+2. Chunk prose by heading, keep tables with headers and row facts, and keep figure captions.
+3. Retrieve with **BM25**. Optional MiniLM dense vectors and CLIP image search fuse in with reciprocal rank fusion.
+4. Rewrite short aliases (`AI RMF`, `CSF`, `CBRN`), boost rare tokens, and diversify hits with MMR.
+5. Optionally rerank with a MiniLM cross-encoder.
+6. Answer extractively and cite sources. Refuse when distinctive query terms are missing from the corpus.
+7. Score document retrieval, **span hit@k**, answers, citations, and refusals separately.
 
-Default answers are extractive, so the repo runs without an API key. Set `MMRAG_LLM_URL` to an OpenAI-compatible chat endpoint if you want a generator. Bad citations fall back to the extractive answer.
+Default answers need no API key. Set `MMRAG_LLM_URL` for an OpenAI-compatible generator. Bad citations fall back to the extractive answer.
 
 ## Why this shape
 
-Production RAG in 2026 is usually: layout-aware ingest → hybrid retrieve → rerank → cited answer → eval. Dense-only search misses exact figures. A fluent answer can hide a retrieval miss, so retrieval and generation are scored apart.
+A 2026 RAG repo is judged on a real corpus, harder questions, and metrics that can fail. Document Recall@5 on three PDFs saturates. Span hit asks whether the gold fact is actually inside the top chunks.
 
-Kept for this repo: hybrid search, table-aware chunks, citations, refusal, gold eval.
+Kept: hybrid search, table-aware chunks, citations, refusal, gold eval, original CLIP + MiniLM lanes.
 
-Set aside: ColPali page retrieval, hosted vector DBs, and LLM-as-judge eval. Those need heavier models or paid APIs. The original CLIP + MiniLM idea stays, as optional lanes.
+Set aside: generated sample PDFs, ColPali, hosted vector DBs, and LLM-as-judge eval.
+
+## Corpus
+
+US government works. Credit NIST. Sources: [`data/public/SOURCES.md`](data/public/SOURCES.md).
+
+| File | Document |
+|---|---|
+| `nist-ai-rmf-1.0.pdf` | AI RMF 1.0, NIST AI 100-1, 48 pages |
+| `nist-csf-2.0.pdf` | CSF 2.0, NIST CSWP 29, 32 pages |
+| `nist-ai-600-1.pdf` | Generative AI Profile, NIST AI 600-1, 64 pages |
+
+Gold questions: [`eval/gold.jsonl`](eval/gold.jsonl). 21 items: paraphrase, text, table, figure, plus 3 out-of-corpus refusals.
 
 ## Quick start
 
@@ -39,66 +51,50 @@ pip install -e .
 
 python -m mmrag.cli seed
 python -m mmrag.cli ingest
-python -m mmrag.cli ask "What was Northline Water revenue in 2024?"
+python -m mmrag.cli ask "Which Functions organize the CSF Core?"
 python -m mmrag.cli eval
 python -m mmrag.cli serve
 ```
 
 API: `GET /health`, `POST /ingest`, `POST /ask`.
 
-Point ingest at your own folder:
-
-```powershell
-python -m mmrag.cli ingest D:\docs\pdfs
-```
-
-## Sample corpus
-
-`seed` writes five short PDFs we own:
-
-- `northline_annual_2024.pdf` — revenue, regions, a table
-- `dispatch_handbook.pdf` — retry rule, cash close, a figure
-- `northline_finance_notes.pdf` — margin, cash, depot upgrade
-- `northline_ops_review.pdf` — Q4 volume, fleet, a table
-- `depot_safety_brief.pdf` — depot rules and incidents
-
-Gold questions live in [`eval/gold.jsonl`](eval/gold.jsonl), including two out-of-corpus questions that should refuse.
-
 ## Eval
 
-Retrieval and answers are separate. Numbers below are from the last local `mmrag eval` on the sample corpus, BM25 lane only (`MMRAG_USE_DENSE=0`, rerank off, CLIP off).
+Last local run: BM25 lane only (`MMRAG_USE_DENSE=0`, rerank off, CLIP off). 3 PDFs, **1,451 chunks** (682 text, 709 table, 22 image, 38 caption). 21 gold questions.
 
 | Check | Result |
 |---|---|
-| Gold questions | 15 |
-| Sample docs / chunks | 5 PDFs, 14 chunks (11 text, 2 table, 1 image) |
-| Recall@5 | 1.000 |
-| MRR | 1.000 |
-| nDCG@5 | 1.000 |
-| Answer contains gold fact | 1.000 |
-| Citation precision | 0.628 |
-| Refusal on out-of-corpus | 1.000 |
+| Document Recall@5 / MRR / nDCG@5 | 1.000 / 1.000 / 1.000 |
+| Span hit@5 | 0.833 |
+| Answer contains gold fact | 0.611 |
+| Citation precision | 0.824 |
+| Kind hit@5 | 0.833 |
+| Refusal on 3 out-of-corpus questions | 1.000 |
 
-Do not treat BLEU from the old notebook as a product metric. That run scored 0.000 to 0.112.
+Document recall is easy on a 3-PDF set. Span hit and answer contains are the stricter numbers. Extractive answering still misses some paraphrases and figure/table wording. MiniLM, CLIP, and the cross-encoder were not part of this measured run.
+
+`pytest -q`: 13 passed.
 
 ## Layout
 
 ```
-src/mmrag/ingest     PDF parse + chunking
-src/mmrag/retrieve   BM25, dense, CLIP, RRF, rerank
+src/mmrag/ingest     PDF parse + heading / table / caption chunks
+src/mmrag/retrieve   BM25, dense, CLIP, rewrite, RRF, MMR, rerank
 src/mmrag/generate   citations + extractive / optional LLM answer
-src/mmrag/eval       Recall@k, MRR, nDCG, gold runner
-eval/gold.jsonl      workload questions
-notebooks/           original assignment notebook
+src/mmrag/eval       Recall@k, span hit, MRR, nDCG, gold runner
+eval/gold.jsonl      NIST questions + refusals
+data/public/         NIST PDFs + source list
+notebooks/           original CLIP + MiniLM notes
 ```
 
 ## Limits
 
-- Sample PDFs are small on purpose. The eval numbers above are for that owned corpus, not a public leaderboard. Point ingest at a real folder for a larger corpus.
+- Measured numbers above are BM25-only on this NIST set, not a public leaderboard.
 - CLIP and the cross-encoder download on first use. Set `MMRAG_USE_CLIP=0` or `MMRAG_USE_RERANK=0` to skip them.
-- OCR needs Tesseract on the machine. Without it, figures are still indexed by caption and CLIP.
+- OCR needs Tesseract. Without it, figures are indexed by caption and CLIP.
 - Hash embeddings are a fallback when MiniLM is not installed. BM25 still runs.
+- CSF running headers carry the publication date. The date is kept on a publication metadata chunk, not on every page.
 
 ## License
 
-MIT. Original assignment notebook retained for history.
+MIT. Credit NIST for the public PDFs.

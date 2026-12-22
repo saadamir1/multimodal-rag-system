@@ -8,3 +8,11 @@
 - Full `pip install -r requirements.txt` stalled on a slow PyPI download. Recreated `.venv` with system site packages, reused local PyMuPDF 2.3, installed `rank-bm25`.
 - `pytest -q`: 8 passed.
 - `mmrag seed` / `ingest` / `eval`: 5 PDFs, 14 chunks, Recall@5 1.000, refusal 1.000.
+
+## 22 Dec 2026 — NIST corpus
+
+- Downloaded NIST PDFs to `D:\temp\rag-pdfs`, copied into `data/public`.
+- Reindexed public corpus. Last ingest: 3 PDFs, 1,451 chunks.
+- `pytest -q`: 13 passed.
+- BM25 eval: document Recall@5 1.000, span hit@5 0.833, answer contains 0.611, refusal 1.000.
+- Dense / CLIP / rerank left off because MiniLM is not installed in this venv.

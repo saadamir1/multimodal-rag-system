@@ -13,7 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mmrag", description="Multimodal PDF RAG")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("seed", help="Write the sample PDF corpus")
+    sub.add_parser("seed", help="Ensure the public NIST PDF corpus is present")
 
     ingest = sub.add_parser("ingest", help="Index a folder of PDFs")
     ingest.add_argument("folder", nargs="?", default=None)
@@ -33,9 +33,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"wrote": [str(path) for path in paths]}, indent=2))
         return 0
     if args.cmd == "ingest":
-        folder = Path(args.folder) if args.folder else settings.sample_dir
-        if not folder.exists():
+        folder = Path(args.folder) if args.folder else settings.public_dir
+        if not folder.exists() or not list(folder.glob("*.pdf")):
             pipeline.seed_sample()
+            folder = settings.public_dir
         print(json.dumps(pipeline.ingest_dir(folder), indent=2))
         return 0
     if args.cmd == "ask":
@@ -48,7 +49,8 @@ def main(argv: list[str] | None = None) -> int:
         settings.index_dir.mkdir(parents=True, exist_ok=True)
         out = settings.index_dir / "eval_report.json"
         out.write_text(json.dumps(report, indent=2), encoding="utf-8")
-        print(json.dumps({k: report[k] for k in ("n", "retrieval", "answers", "refusal")}, indent=2))
+        summary = {k: report[k] for k in ("n", "retrieval", "answers", "refusal", "slices")}
+        print(json.dumps(summary, indent=2))
         return 0
     if args.cmd == "serve":
         import uvicorn

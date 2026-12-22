@@ -10,7 +10,7 @@ from mmrag.pipeline import RAGPipeline
 
 settings = Settings.from_env()
 pipeline = RAGPipeline(settings)
-app = FastAPI(title="Multimodal RAG", version="2.0.0")
+app = FastAPI(title="Multimodal RAG", version="2.1.0")
 
 
 class AskBody(BaseModel):
@@ -29,10 +29,10 @@ def health() -> dict:
 
 @app.post("/ingest")
 def ingest(body: IngestBody) -> dict:
-    folder = Path(body.folder) if body.folder else settings.sample_dir
-    if not folder.exists():
+    folder = Path(body.folder) if body.folder else settings.public_dir
+    if not folder.exists() or not list(folder.glob("*.pdf")):
         pipeline.seed_sample()
-        folder = settings.sample_dir
+        folder = settings.public_dir
     try:
         return pipeline.ingest_dir(folder)
     except FileNotFoundError as exc:

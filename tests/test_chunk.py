@@ -1,4 +1,4 @@
-from mmrag.ingest.chunk import chunk_document, split_text, table_to_markdown
+from mmrag.ingest.chunk import chunk_document, is_front_matter, split_text, table_row_facts, table_to_markdown
 
 
 def test_split_text_keeps_overlap():
@@ -15,21 +15,39 @@ def test_table_markdown_keeps_header():
     assert md.startswith("Sales")
 
 
-def test_chunk_document_emits_table_and_text():
+def test_table_row_facts_repeat_headers():
+    facts = table_row_facts(
+        [["Function", "Category Identifier"], ["Govern (GV)", "GV.OC"]],
+        "CSF Core",
+    )
+    assert facts
+    assert "GV.OC" in facts[0]
+    assert "Category Identifier" in facts[0]
+
+
+def test_chunk_document_emits_table_text_and_caption():
     pages = [
         {
             "page": 1,
-            "text": "Northline Water Annual Report 2024 revenue was 48.6 million.",
-            "tables": [{"caption": "Revenue", "rows": [["Region", "Revenue_m"], ["North", "21.4"]]}],
+                "text": "Fig. 2. Lifecycle and Key Dimensions of an AI System.\n3.1 Valid and Reliable\nThe system should be valid and reliable across the stated operating conditions.",
+            "tables": [{"caption": "Table 1 Categories", "rows": [["Function", "Id"], ["GOVERN", "GV"]]}],
             "images": [],
+            "captions": ["Fig. 2. Lifecycle and Key Dimensions of an AI System."],
         }
     ]
     chunks = chunk_document(
-        doc_id="annual",
-        source_path="annual.pdf",
+        doc_id="rmf",
+        source_path="rmf.pdf",
         pages=pages,
         chunk_size=800,
         overlap=120,
     )
     kinds = {chunk.kind for chunk in chunks}
-    assert kinds == {"text", "table"}
+    assert "text" in kinds
+    assert "table" in kinds
+    assert "caption" in kinds
+
+
+def test_front_matter_detects_toc_leaders():
+    assert is_front_matter("Table of Contents 1. Introduction ........ 4")
+    assert not is_front_matter("Residual risk is risk remaining after risk treatment.")

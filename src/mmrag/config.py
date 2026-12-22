@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 @dataclass(frozen=True)
 class Settings:
     index_dir: Path = ROOT / "data" / "index"
-    sample_dir: Path = ROOT / "data" / "sample"
+    public_dir: Path = ROOT / "data" / "public"
+    sample_dir: Path = ROOT / "data" / "public"
     gold_path: Path = ROOT / "eval" / "gold.jsonl"
     text_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     rerank_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
@@ -23,10 +24,12 @@ class Settings:
     fuse_k: int = 30
     rerank_k: int = 6
     rrf_k: int = 60
+    mmr_lambda: float = 0.72
     min_retrieve_score: float = 0.012
     use_dense: bool = True
     use_rerank: bool = True
     use_clip: bool = True
+    use_mmr: bool = True
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -36,4 +39,5 @@ class Settings:
             use_dense=os.getenv("MMRAG_USE_DENSE", "1") != "0",
             use_rerank=os.getenv("MMRAG_USE_RERANK", "1") != "0",
             use_clip=os.getenv("MMRAG_USE_CLIP", "1") != "0",
+            use_mmr=os.getenv("MMRAG_USE_MMR", "1") != "0",
         )

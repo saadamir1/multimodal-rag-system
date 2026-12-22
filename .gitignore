@@ -8,6 +8,7 @@ __pycache__/
 data/index/
 data/sample/
 data/uploads/
+data/public/*.part
 models/
 .cache/
 *.log

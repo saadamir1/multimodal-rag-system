@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any, Literal
 
-ChunkKind = Literal["text", "table", "image"]
+ChunkKind = Literal["text", "table", "image", "caption"]
 
 
 @dataclass
@@ -23,7 +23,11 @@ class Chunk:
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "Chunk":
-        return cls(**raw)
+        payload = dict(raw)
+        payload.setdefault("section", "")
+        payload.setdefault("image_path", "")
+        payload.setdefault("extra", {})
+        return cls(**payload)
 
 
 @dataclass

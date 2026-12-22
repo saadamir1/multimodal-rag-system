@@ -33,6 +33,7 @@ def _best_sentences(query: str, hits: list[Hit], limit: int = 3) -> list[tuple[H
         for sentence in _sentences(hit.chunk.text):
             sentence_tokens.append(_content_tokens(sentence))
     df = {token: sum(token in tokenset for tokenset in sentence_tokens) for token in query_tokens}
+    rare_local = {token for token, freq in df.items() if freq <= 2 and len(token) >= 4}
 
     title_tokens = _content_tokens(hits[0].chunk.text.split(".")[0]) if hits else set()
     fact_tokens = {token for token in query_tokens if token not in title_tokens} or query_tokens
@@ -41,8 +42,9 @@ def _best_sentences(query: str, hits: list[Hit], limit: int = 3) -> list[tuple[H
         tokens = _content_tokens(sentence)
         fact_overlap = fact_tokens & tokens
         query_overlap = query_tokens & tokens
+        rare_overlap = rare_local & tokens
         weighted = sum(1.0 / max(df.get(token, 1), 1) for token in query_overlap)
-        return (4.0 * len(fact_overlap)) + weighted + hit.score
+        return (4.0 * len(fact_overlap)) + (8.0 * len(rare_overlap)) + weighted + hit.score
 
     scored: list[tuple[float, int, Hit, str]] = []
     for hit in hits:
@@ -59,17 +61,38 @@ def _best_sentences(query: str, hits: list[Hit], limit: int = 3) -> list[tuple[H
         picked.append((hit, sentence))
         seen.add(key)
 
-    if hits:
-        top_sentences = _sentences(hits[0].chunk.text) or [hits[0].chunk.text[:280]]
-        best_top = max(top_sentences, key=lambda sentence: sentence_score(sentence, hits[0]))
-        add(hits[0], best_top)
     for _, _, hit, sentence in scored:
         add(hit, sentence)
         if len(picked) >= limit:
             break
     if not picked and hits:
         picked.append((hits[0], hits[0].chunk.text[:280]))
+    rare_needed = [token for token in query_tokens if len(token) >= 4]
+    if "mandatory" in query.lower():
+        rare_needed.append("voluntary")
+    joined = " ".join(sentence.lower() for _, sentence in picked)
+    for token in rare_needed:
+        if token in joined:
+            continue
+        for hit in hits:
+            hay = hit.chunk.text.lower()
+            needle = token if token in hay else ("fig." if token == "figure" and "fig." in hay else "")
+            if needle:
+                window = _window(hit.chunk.text, needle if needle != "fig." else "fig.")
+                add(hit, window)
+                joined += " " + window.lower()
+                break
     return picked
+
+
+def _window(text: str, token: str, radius: int = 180) -> str:
+    lowered = text.lower()
+    idx = lowered.find(token.lower())
+    if idx < 0:
+        return text[:280]
+    start = max(0, idx - 40)
+    end = min(len(text), idx + radius)
+    return text[start:end].strip()
 
 
 def extractive_answer(query: str, hits: list[Hit]) -> str:

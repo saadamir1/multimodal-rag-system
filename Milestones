@@ -4,8 +4,12 @@
 
 1. 22 Dec 2026 — Rebuild started. Package, hybrid retrieve, citations, eval, tests.
 2. 22 Dec 2026 — Tests passed. Sample eval: 15 gold questions, Recall@5 1.000, refusal 1.000.
+3. 22 Dec 2026 — Replaced dummy PDFs with NIST AI RMF, CSF 2.0, and GAI Profile.
+4. 22 Dec 2026 — Added caption chunks, rewrite, MMR, span-hit eval. Pytest 13 passed.
+5. 22 Dec 2026 — BM25 gold run: span hit@5 0.833, answer contains 0.611, refusal 1.000.
 
 ## Next
 
-3. Push the public repo.
-4. Update the profile line so it no longer cites 3 PDFs / 569 chunks.
+6. Push the public repo.
+7. Update the profile line with NIST sources and the honest span / answer scores.
+8. Measure MiniLM + CLIP when those packages are installed.

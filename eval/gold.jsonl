@@ -1,15 +1,21 @@
-{"id": "q1", "query": "What was Northline Water revenue in 2024?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["48.6"]}
-{"id": "q2", "query": "Which region grew fastest for Northline?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["North"]}
-{"id": "q3", "query": "What is the failed delivery retry rule?", "relevant_docs": ["dispatch_handbook"], "answer_contains": ["retry once"]}
-{"id": "q4", "query": "When does cash collection close?", "relevant_docs": ["dispatch_handbook"], "answer_contains": ["18:00"]}
-{"id": "q5", "query": "What was Northline gross margin in 2024?", "relevant_docs": ["northline_finance_notes"], "answer_contains": ["37"]}
-{"id": "q6", "query": "How much was approved for the depot upgrade?", "relevant_docs": ["northline_finance_notes"], "answer_contains": ["2.1"]}
-{"id": "q7", "query": "What was North region revenue?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["21.4"]}
-{"id": "q8", "query": "Who won the 1998 world cup?", "relevant_docs": [], "answer_contains": [], "should_refuse": true}
-{"id": "q9", "query": "What was on-time delivery in 2024?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["96.4"]}
-{"id": "q10", "query": "How many people worked at Northline at year end?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["214"]}
-{"id": "q11", "query": "What was closing cash?", "relevant_docs": ["northline_finance_notes"], "answer_contains": ["8.7"]}
-{"id": "q12", "query": "How many active trucks were there at quarter end?", "relevant_docs": ["northline_ops_review"], "answer_contains": ["46"]}
-{"id": "q13", "query": "What is the forklift speed cap inside the depot?", "relevant_docs": ["depot_safety_brief"], "answer_contains": ["8 km/h"]}
-{"id": "q14", "query": "When was the last fire drill?", "relevant_docs": ["depot_safety_brief"], "answer_contains": ["12 November 2024"]}
-{"id": "q15", "query": "What is the capital of France?", "relevant_docs": [], "answer_contains": [], "should_refuse": true}
+{"id": "q1", "slice": "paraphrase", "kind": "text", "query": "Is the NIST AI RMF mandatory for every company?", "relevant_docs": ["nist-ai-rmf-1.0"], "answer_contains": ["voluntary"]}
+{"id": "q2", "slice": "text", "kind": "text", "query": "Why does the AI RMF call AI systems socio-technical?", "relevant_docs": ["nist-ai-rmf-1.0"], "answer_contains": ["socio-technical"]}
+{"id": "q3", "slice": "text", "kind": "text", "query": "What is residual risk in the AI RMF?", "relevant_docs": ["nist-ai-rmf-1.0"], "answer_contains": ["risk remaining after risk treatment"]}
+{"id": "q4", "slice": "text", "kind": "text", "query": "When should AI development and deployment cease according to the AI RMF?", "relevant_docs": ["nist-ai-rmf-1.0"], "answer_contains": ["cease in a safe manner"]}
+{"id": "q5", "slice": "figure", "kind": "caption", "query": "What does Figure 2 of the AI RMF describe?", "relevant_docs": ["nist-ai-rmf-1.0"], "answer_contains": ["Lifecycle"]}
+{"id": "q6", "slice": "figure", "kind": "caption", "query": "What is shown as the base characteristic of trustworthy AI in the AI RMF figure?", "relevant_docs": ["nist-ai-rmf-1.0"], "answer_contains": ["Valid"]}
+{"id": "q7", "slice": "table", "kind": "table", "query": "What is Table 1 of the AI RMF about?", "relevant_docs": ["nist-ai-rmf-1.0"], "answer_contains": ["GOVERN"]}
+{"id": "q8", "slice": "text", "kind": "text", "query": "What is the publication number of the AI RMF 1.0?", "relevant_docs": ["nist-ai-rmf-1.0"], "answer_contains": ["NIST AI 100-1"]}
+{"id": "q9", "slice": "text", "kind": "text", "query": "Which Functions organize the CSF Core?", "relevant_docs": ["nist-csf-2.0"], "answer_contains": ["GOVERN", "RECOVER"]}
+{"id": "q10", "slice": "text", "kind": "text", "query": "When was NIST CSF 2.0 published?", "relevant_docs": ["nist-csf-2.0"], "answer_contains": ["February 26, 2024"]}
+{"id": "q11", "slice": "paraphrase", "kind": "text", "query": "Does the Cybersecurity Framework tell organizations exactly how to achieve each outcome?", "relevant_docs": ["nist-csf-2.0"], "answer_contains": ["not prescribe"]}
+{"id": "q12", "slice": "table", "kind": "table", "query": "What is the CSF category identifier for Organizational Context?", "relevant_docs": ["nist-csf-2.0"], "answer_contains": ["GV.OC"]}
+{"id": "q13", "slice": "figure", "kind": "caption", "query": "What does Figure 1 of CSF 2.0 depict?", "relevant_docs": ["nist-csf-2.0"], "answer_contains": ["CSF Core structure"]}
+{"id": "q14", "slice": "text", "kind": "text", "query": "Which CSF Function informs the other Functions in the context of mission and stakeholder expectations?", "relevant_docs": ["nist-csf-2.0"], "answer_contains": ["GOVERN"]}
+{"id": "q15", "slice": "text", "kind": "text", "query": "How does the Generative AI Profile define Confabulation?", "relevant_docs": ["nist-ai-600-1"], "answer_contains": ["erroneous or false content"]}
+{"id": "q16", "slice": "text", "kind": "text", "query": "What does CBRN stand for in the Generative AI Profile?", "relevant_docs": ["nist-ai-600-1"], "answer_contains": ["chemical, biological, radiological, or nuclear"]}
+{"id": "q17", "slice": "table", "kind": "table", "query": "Which GAI risks are listed with suggested action GV-1.1-001?", "relevant_docs": ["nist-ai-600-1"], "answer_contains": ["Data Privacy"]}
+{"id": "q18", "slice": "text", "kind": "text", "query": "What is the publication number of the Generative AI Profile?", "relevant_docs": ["nist-ai-600-1"], "answer_contains": ["NIST AI 600-1"]}
+{"id": "q19", "slice": "refuse", "query": "Who won the 1998 world cup?", "relevant_docs": [], "answer_contains": [], "should_refuse": true}
+{"id": "q20", "slice": "refuse", "query": "What is the capital of France?", "relevant_docs": [], "answer_contains": [], "should_refuse": true}
+{"id": "q21", "slice": "refuse", "query": "What was Acme Corp revenue in 1998?", "relevant_docs": [], "answer_contains": [], "should_refuse": true}
