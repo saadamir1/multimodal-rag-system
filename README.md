@@ -1,181 +1,104 @@
-# Multimodal RAG System
+# Multimodal RAG
 
-A comprehensive Retrieval-Augmented Generation (RAG) system that processes heterogeneous documents containing text, tables, and images to provide intelligent question-answering capabilities.
+PDF question answering over **text, tables, and images**. Retrieval is hybrid. Answers carry citations. Eval is a first-class command, not a notebook screenshot.
 
-## 🌟 Features
+This is a rebuild of the earlier assignment notebook, which still lives in [`notebooks/assignment-multimodal-rag.ipynb`](notebooks/assignment-multimodal-rag.ipynb).
 
-- **Multimodal Document Processing**: Handles PDFs with text, tables, and images
-- **Advanced Embeddings**: 
-  - CLIP for image embeddings
-  - MiniLM for text embeddings
-- **Multiple Reasoning Strategies**:
-  - Chain of Thought (CoT)
-  - Few-shot prompting
-  - Zero-shot prompting
-- **Vector Storage**: ChromaDB for efficient similarity search
-- **Generation Model**: TinyLlama for response generation
-- **Comprehensive Evaluation**: BLEU, ROUGE, precision, recall metrics
+## What it does
 
-## 🏗️ Architecture
+1. Parse a folder of PDFs with PyMuPDF.
+2. Keep three chunk types: prose, tables with headers repeated, and figures.
+3. Retrieve with **BM25 + dense vectors**, fused by reciprocal rank fusion.
+4. Optionally rerank with a MiniLM cross-encoder, and search figures with CLIP.
+5. Answer from the retrieved chunks and cite `[source:chunk_id]`.
+6. Refuse when the top hit does not share enough content words with the question.
+7. Score retrieval (`Recall@k`, `MRR`, `nDCG@k`) separately from answers.
 
-```
-Documents (PDF) → Content Extraction → Embedding Generation → Vector Storage → Query Processing → LLM Generation
-```
+Default answers are extractive, so the repo runs without an API key. Set `MMRAG_LLM_URL` to an OpenAI-compatible chat endpoint if you want a generator. Bad citations fall back to the extractive answer.
 
-## 📊 Performance Metrics
+## Why this shape
 
-- **Document Processing**: 569 chunks extracted from 3 heterogeneous documents
-- **Retrieval Quality**: High precision with vector similarity search
-- **Generation Performance**:
-  - CoT: More comprehensive answers (14.91s latency)
-  - Zero-shot: Higher ROUGE scores (9.05s latency)
-  - Few-shot: Balanced performance
+Production RAG in 2026 is usually: layout-aware ingest → hybrid retrieve → rerank → cited answer → eval. Dense-only search misses exact figures. A fluent answer can hide a retrieval miss, so retrieval and generation are scored apart.
 
-## 🚀 Quick Start
+Kept for this repo: hybrid search, table-aware chunks, citations, refusal, gold eval.
 
-### Prerequisites
+Set aside: ColPali page retrieval, hosted vector DBs, and LLM-as-judge eval. Those need heavier models or paid APIs. The original CLIP + MiniLM idea stays, as optional lanes.
 
-```bash
-pip install torch torchvision
-pip install sentence-transformers transformers
-pip install chromadb
-pip install PyMuPDF pillow pytesseract
-pip install rouge-score nltk
-pip install matplotlib scikit-learn
-```
+## Quick start
 
-### Usage
+```powershell
+cd D:\MYAPPS\multimodal-rag-system
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+$env:PIP_CACHE_DIR = "D:\MYAPPS\caches\pip"
+$env:HF_HOME = "D:\MYAPPS\caches\huggingface"
+pip install -r requirements.txt
+pip install -e .
+# optional MiniLM / CLIP / rerank:
+# pip install -r requirements-ml.txt
 
-```python
-from rag_system import RAGSystem
-
-# Initialize the system
-rag = RAGSystem()
-
-# Process documents
-pdf_files = ["document1.pdf", "document2.pdf", "document3.pdf"]
-rag.ingest_documents(pdf_files)
-
-# Query with different strategies
-result = rag.query(
-    text_query="What was the company revenue in 2023?",
-    strategy="cot",  # or "few_shot", "zero_shot"
-    top_k=5
-)
-
-print(f"Answer: {result['answer']}")
-print(f"Sources: {result['sources']}")
+python -m mmrag.cli seed
+python -m mmrag.cli ingest
+python -m mmrag.cli ask "What was Northline Water revenue in 2024?"
+python -m mmrag.cli eval
+python -m mmrag.cli serve
 ```
 
-## 📈 Evaluation Results
+API: `GET /health`, `POST /ingest`, `POST /ask`.
 
-### Retrieval Performance
-- Precision@K: Variable based on query complexity
-- Recall@K: Optimized for relevant document retrieval
-- Mean Average Precision: Consistent across document types
+Point ingest at your own folder:
 
-### Generation Quality by Strategy
-- **Chain of Thought**: Best for complex reasoning tasks
-- **Zero-Shot**: Highest lexical overlap (ROUGE scores)
-- **Few-Shot**: Balanced approach for factual queries
-
-### System Performance
-- Average processing time: ~12s per query
-- Embedding generation: 384-dimensional vectors
-- Vector database: Cosine similarity search
-
-## 🔧 Components
-
-### Document Processing (`PDFProcessor`)
-- Text extraction from PDF pages
-- Table detection and extraction
-- Image extraction with OCR using Tesseract
-
-### Embedding Generation (`EmbeddingGenerator`)
-- Text embeddings: `all-MiniLM-L6-v2`
-- Image embeddings: `openai/clip-vit-base-patch32`
-- Consistent 384-dimensional output
-
-### Vector Database (`VectorDB`)
-- ChromaDB persistent storage
-- Cosine similarity search
-- Metadata tagging for source tracking
-
-### Language Model (`LLMProcessor`)
-- Model: `TinyLlama/TinyLlama-1.1B-Chat-v1.0`
-- Multiple prompting strategies
-- Automatic evaluation metrics
-
-## 📋 Supported Document Types
-
-- **Text**: Paragraphs, headings, bullet points
-- **Tables**: Financial data, structured information
-- **Images**: Charts, diagrams, photos (with OCR)
-
-## 🎯 Use Cases
-
-- Financial report analysis
-- Academic paper review
-- Technical documentation Q&A
-- Multi-format document search
-- Research paper summarization
-
-## 🔍 Advanced Features
-
-### Embedding Visualization
-- t-SNE visualization of embedding space
-- Document type clustering analysis
-- Interactive exploration of vector relationships
-
-### Evaluation Metrics
-- BLEU scores for generation quality
-- ROUGE scores for content overlap
-- Precision/Recall for retrieval accuracy
-- Latency analysis across strategies
-
-## 📊 Sample Results
-
-```
-Query: "What was the company revenue in 2023?"
-Strategy: Chain of Thought
-Answer: Based on the financial documents, the company revenue in 2023 was $10.5 million, representing a 15% growth from the previous year.
-Sources: financials.pdf (page 3), annual_report.pdf (page 12)
-Latency: 14.2s
+```powershell
+python -m mmrag.cli ingest D:\docs\pdfs
 ```
 
-## 🛠️ Configuration
+## Sample corpus
 
-The system can be configured for different use cases:
+`seed` writes five short PDFs we own:
 
-- **Model Selection**: Switch between different embedding models
-- **Chunk Size**: Adjust text segmentation parameters
-- **Retrieval Count**: Modify top-k results
-- **Generation Parameters**: Temperature, max tokens, beam search
+- `northline_annual_2024.pdf` — revenue, regions, a table
+- `dispatch_handbook.pdf` — retry rule, cash close, a figure
+- `northline_finance_notes.pdf` — margin, cash, depot upgrade
+- `northline_ops_review.pdf` — Q4 volume, fleet, a table
+- `depot_safety_brief.pdf` — depot rules and incidents
 
-## 📝 Citation
+Gold questions live in [`eval/gold.jsonl`](eval/gold.jsonl), including two out-of-corpus questions that should refuse.
 
-If you use this work in your research, please cite:
+## Eval
 
-```bibtex
-@misc{multimodal-rag-2024,
-  title={Multimodal Retrieval-Augmented Generation System},
-  author={Saad Amir},
-  year={2024},
-  howpublished={\\url{https://github.com/yourusername/multimodal-rag-system}}
-}
+Retrieval and answers are separate. Numbers below are from the last local `mmrag eval` on the sample corpus, BM25 lane only (`MMRAG_USE_DENSE=0`, rerank off, CLIP off).
+
+| Check | Result |
+|---|---|
+| Gold questions | 15 |
+| Sample docs / chunks | 5 PDFs, 14 chunks (11 text, 2 table, 1 image) |
+| Recall@5 | 1.000 |
+| MRR | 1.000 |
+| nDCG@5 | 1.000 |
+| Answer contains gold fact | 1.000 |
+| Citation precision | 0.628 |
+| Refusal on out-of-corpus | 1.000 |
+
+Do not treat BLEU from the old notebook as a product metric. That run scored 0.000 to 0.112.
+
+## Layout
+
+```
+src/mmrag/ingest     PDF parse + chunking
+src/mmrag/retrieve   BM25, dense, CLIP, RRF, rerank
+src/mmrag/generate   citations + extractive / optional LLM answer
+src/mmrag/eval       Recall@k, MRR, nDCG, gold runner
+eval/gold.jsonl      workload questions
+notebooks/           original assignment notebook
 ```
 
-## 🤝 Contributing
+## Limits
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+- Sample PDFs are small on purpose. The eval numbers above are for that owned corpus, not a public leaderboard. Point ingest at a real folder for a larger corpus.
+- CLIP and the cross-encoder download on first use. Set `MMRAG_USE_CLIP=0` or `MMRAG_USE_RERANK=0` to skip them.
+- OCR needs Tesseract on the machine. Without it, figures are still indexed by caption and CLIP.
+- Hash embeddings are a fallback when MiniLM is not installed. BM25 still runs.
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- OpenAI CLIP for multimodal embeddings
-- Sentence Transformers for text embeddings
-- ChromaDB for vector storage
-- TinyLlama for efficient generation
+MIT. Original assignment notebook retained for history.

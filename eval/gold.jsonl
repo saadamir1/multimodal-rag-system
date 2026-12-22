@@ -1,0 +1,15 @@
+{"id": "q1", "query": "What was Northline Water revenue in 2024?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["48.6"]}
+{"id": "q2", "query": "Which region grew fastest for Northline?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["North"]}
+{"id": "q3", "query": "What is the failed delivery retry rule?", "relevant_docs": ["dispatch_handbook"], "answer_contains": ["retry once"]}
+{"id": "q4", "query": "When does cash collection close?", "relevant_docs": ["dispatch_handbook"], "answer_contains": ["18:00"]}
+{"id": "q5", "query": "What was Northline gross margin in 2024?", "relevant_docs": ["northline_finance_notes"], "answer_contains": ["37"]}
+{"id": "q6", "query": "How much was approved for the depot upgrade?", "relevant_docs": ["northline_finance_notes"], "answer_contains": ["2.1"]}
+{"id": "q7", "query": "What was North region revenue?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["21.4"]}
+{"id": "q8", "query": "Who won the 1998 world cup?", "relevant_docs": [], "answer_contains": [], "should_refuse": true}
+{"id": "q9", "query": "What was on-time delivery in 2024?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["96.4"]}
+{"id": "q10", "query": "How many people worked at Northline at year end?", "relevant_docs": ["northline_annual_2024"], "answer_contains": ["214"]}
+{"id": "q11", "query": "What was closing cash?", "relevant_docs": ["northline_finance_notes"], "answer_contains": ["8.7"]}
+{"id": "q12", "query": "How many active trucks were there at quarter end?", "relevant_docs": ["northline_ops_review"], "answer_contains": ["46"]}
+{"id": "q13", "query": "What is the forklift speed cap inside the depot?", "relevant_docs": ["depot_safety_brief"], "answer_contains": ["8 km/h"]}
+{"id": "q14", "query": "When was the last fire drill?", "relevant_docs": ["depot_safety_brief"], "answer_contains": ["12 November 2024"]}
+{"id": "q15", "query": "What is the capital of France?", "relevant_docs": [], "answer_contains": [], "should_refuse": true}

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mmrag"
+version = "2.0.0"
+description = "Multimodal PDF RAG with hybrid retrieval, citations, and eval."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Saad Amir" }]
+dependencies = [
+  "pymupdf>=1.24",
+  "pillow>=10.0",
+  "numpy>=1.26",
+  "scikit-learn>=1.4",
+  "rank-bm25>=0.2.2",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+ml = [
+  "sentence-transformers>=3.0",
+  "torch>=2.2",
+  "transformers>=4.44",
+]
+ocr = ["pytesseract>=0.3.10"]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[project.scripts]
+mmrag = "mmrag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
