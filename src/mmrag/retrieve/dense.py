@@ -5,6 +5,7 @@ from typing import Protocol
 
 import numpy as np
 
+from mmrag.retrieve.local_model import resolve_model
 from mmrag.types import Chunk
 
 
@@ -16,7 +17,7 @@ class MiniLMEmbedder:
     def __init__(self, model_name: str):
         from sentence_transformers import SentenceTransformer
 
-        self.model = SentenceTransformer(model_name)
+        self.model = SentenceTransformer(resolve_model(model_name))
 
     def encode(self, texts: list[str]) -> np.ndarray:
         vectors = self.model.encode(texts, normalize_embeddings=True, show_progress_bar=False)

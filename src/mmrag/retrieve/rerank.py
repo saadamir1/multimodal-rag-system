@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from mmrag.retrieve.local_model import resolve_model
 from mmrag.types import Chunk, Hit
 
 
@@ -7,7 +8,7 @@ class CrossEncoderReranker:
     def __init__(self, model_name: str):
         from sentence_transformers import CrossEncoder
 
-        self.model = CrossEncoder(model_name)
+        self.model = CrossEncoder(resolve_model(model_name))
 
     def rerank(self, query: str, hits: list[Hit], k: int) -> list[Hit]:
         if not hits:

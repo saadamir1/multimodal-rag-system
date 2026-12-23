@@ -4,7 +4,14 @@ from pathlib import Path
 
 import numpy as np
 
+from mmrag.retrieve.local_model import resolve_model
 from mmrag.types import Chunk
+
+
+def _as_tensor(features):
+    if hasattr(features, "pooler_output") and features.pooler_output is not None:
+        return features.pooler_output
+    return features
 
 
 class ClipIndex:
@@ -21,8 +28,9 @@ class ClipIndex:
     def _load(self) -> None:
         from transformers import CLIPModel, CLIPProcessor
 
-        self._model = CLIPModel.from_pretrained(self.model_name)
-        self._processor = CLIPProcessor.from_pretrained(self.model_name)
+        local = resolve_model(self.model_name)
+        self._model = CLIPModel.from_pretrained(local)
+        self._processor = CLIPProcessor.from_pretrained(local)
         self._model.eval()
 
     def _encode_images(self, paths: list[str]) -> np.ndarray:
@@ -32,7 +40,7 @@ class ClipIndex:
         images = [Image.open(path).convert("RGB") for path in paths]
         inputs = self._processor(images=images, return_tensors="pt")
         with torch.no_grad():
-            feats = self._model.get_image_features(**inputs)
+            feats = _as_tensor(self._model.get_image_features(**inputs))
         feats = feats / feats.norm(dim=-1, keepdim=True)
         return feats.cpu().numpy().astype(np.float32)
 
@@ -43,7 +51,7 @@ class ClipIndex:
 
         inputs = self._processor(text=[query], return_tensors="pt", padding=True)
         with torch.no_grad():
-            feats = self._model.get_text_features(**inputs)
+            feats = _as_tensor(self._model.get_text_features(**inputs))
         feats = feats / feats.norm(dim=-1, keepdim=True)
         query_vec = feats.cpu().numpy().astype(np.float32)[0]
         scores = self.matrix @ query_vec

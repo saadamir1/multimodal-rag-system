@@ -46,10 +46,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "eval":
         pipeline.load()
         report = evaluate(pipeline, settings.gold_path)
+        report["lanes"] = {
+            "dense": pipeline.dense_ready,
+            "embedder": pipeline.embedder_name,
+            "clip": pipeline.clip is not None,
+            "rerank": pipeline.reranker is not None,
+            "clip_error": pipeline.clip_error,
+            "rerank_error": pipeline.rerank_error,
+        }
         settings.index_dir.mkdir(parents=True, exist_ok=True)
         out = settings.index_dir / "eval_report.json"
         out.write_text(json.dumps(report, indent=2), encoding="utf-8")
-        summary = {k: report[k] for k in ("n", "retrieval", "answers", "refusal", "slices")}
+        summary = {k: report[k] for k in ("n", "retrieval", "answers", "refusal", "slices", "lanes")}
         print(json.dumps(summary, indent=2))
         return 0
     if args.cmd == "serve":

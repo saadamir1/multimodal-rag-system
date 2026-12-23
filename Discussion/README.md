@@ -17,3 +17,9 @@ Saad's notes stay here. Do not delete earlier thoughts.
 - Keep CLIP + MiniLM. Add rewrite, MMR, rare-token boost, captions, span-hit eval.
 - Do not quote document Recall@5 1.000 as the product win. Span hit and answer contains are the honest scores.
 - Last BM25 run: 3 NIST PDFs, 1,451 chunks, span hit@5 0.833, answer contains 0.611, refusal 1.000.
+
+## 23 Dec 2026
+
+- MiniLM, CLIP, and the cross-encoder were installed and measured.
+- Hybrid run with all three lanes loaded: span hit 18 of 18, answer contains 14 of 18, citation precision 0.880, refusal 3 of 3.
+- CLIP needed a transformers 5.x fix: `get_image_features` now returns a pooling object, not a raw tensor.

@@ -7,7 +7,8 @@
 3. 22 Dec 2026 — Replaced dummy PDFs with NIST AI RMF, CSF 2.0, and GAI Profile.
 4. 22 Dec 2026 — Added caption chunks, rewrite, MMR, span-hit eval. Pytest 13 passed.
 5. 22 Dec 2026 — BM25 gold run: span hit 15 of 18, answer contains 11 of 18, refusal 3 of 3.
+6. 23 Dec 2026 — MiniLM + CLIP + rerank measured: span hit 18 of 18, answer contains 14 of 18, refusal 3 of 3.
 
 ## Next
 
-6. Measure MiniLM + CLIP when those packages are installed.
+7. Keep gold eval honest if the corpus or questions change.

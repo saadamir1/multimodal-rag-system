@@ -60,18 +60,18 @@ API: `GET /health`, `POST /ingest`, `POST /ask`.
 
 ## Eval
 
-Last local run: BM25 lane only (`MMRAG_USE_DENSE=0`, rerank off, CLIP off). 3 PDFs, **1,451 chunks** (682 text, 709 table, 22 image, 38 caption). 21 gold questions.
+Last local run: MiniLM + CLIP + cross-encoder rerank on. 3 PDFs, **1,451 chunks** (682 text, 709 table, 22 image, 38 caption). 21 gold questions.
 
 | Check | Result | n |
 |---|---|---|
 | Document Recall@5 / MRR / nDCG@5 | 1.000 / 1.000 / 1.000 | 18 answerable |
-| Span hit@5 | 15 of 18 (0.833) | 18 answerable |
-| Answer contains gold fact | 11 of 18 (0.611) | 18 answerable |
-| Citation precision | 0.824 | 18 answerable |
-| Kind hit@5 | 15 of 18 (0.833) | 18 answerable |
+| Span hit@5 | 18 of 18 (1.000) | 18 answerable |
+| Answer contains gold fact | 14 of 18 (0.778) | 18 answerable |
+| Citation precision | 0.880 | 18 answerable |
+| Kind hit@5 | 16 of 18 (0.889) | 18 answerable |
 | Refusal on out-of-corpus questions | 3 of 3 (1.000) | 3 |
 
-Document recall is easy on a 3-PDF set. Span hit and answer contains are the stricter numbers. Extractive answering still misses some paraphrases and figure/table wording. MiniLM, CLIP, and the cross-encoder were not part of this measured run.
+Document recall is easy on a 3-PDF set. Span hit and answer contains are the stricter numbers. Extractive answering still misses some paraphrases. Earlier BM25-only run: span hit 15 of 18, answer contains 11 of 18.
 
 `pytest -q`: 13 passed.
 

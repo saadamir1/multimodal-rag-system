@@ -45,6 +45,8 @@ class RAGPipeline:
         self.reranker: CrossEncoderReranker | None = None
         self.embedder_name = "none"
         self.dense_ready = False
+        self.clip_error: str | None = None
+        self.rerank_error: str | None = None
 
     def seed_sample(self) -> list[Path]:
         return ensure_public_corpus(self.settings.public_dir)
@@ -91,17 +93,21 @@ class RAGPipeline:
         if saved is not None and len(saved) == len(self.chunks):
             self.dense.matrix = saved
         self.clip = None
+        self.clip_error = None
         if self.settings.use_clip:
             try:
                 self.clip = ClipIndex(self.chunks, self.settings.clip_model)
-            except Exception:
+            except Exception as exc:
                 self.clip = None
+                self.clip_error = str(exc)
         self.reranker = None
+        self.rerank_error = None
         if self.settings.use_rerank:
             try:
                 self.reranker = CrossEncoderReranker(self.settings.rerank_model)
-            except Exception:
+            except Exception as exc:
                 self.reranker = None
+                self.rerank_error = str(exc)
 
     def retrieve(self, query: str) -> list[Hit]:
         if not self.chunks:
