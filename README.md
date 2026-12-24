@@ -56,7 +56,9 @@ python -m mmrag.cli eval
 python -m mmrag.cli serve
 ```
 
-API: `GET /health`, `POST /ingest`, `POST /ask`.
+Open `http://127.0.0.1:8088`. The page asks a question, shows the cited answer, and lists the top chunks.
+
+API: `GET /`, `GET /health`, `POST /ingest`, `POST /ask`.
 
 ## Eval
 
@@ -73,7 +75,7 @@ Last local run: MiniLM + CLIP + cross-encoder rerank on. 3 PDFs, **1,451 chunks*
 
 Document recall is easy on a 3-PDF set. Span hit and answer contains are the stricter numbers. Extractive answering still misses some paraphrases. Earlier BM25-only run: span hit 15 of 18, answer contains 11 of 18.
 
-`pytest -q`: 13 passed.
+`pytest -q`: 14 passed.
 
 ## Layout
 

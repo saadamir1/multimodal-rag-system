@@ -23,3 +23,10 @@ Saad's notes stay here. Do not delete earlier thoughts.
 - MiniLM, CLIP, and the cross-encoder were installed and measured.
 - Hybrid run with all three lanes loaded: span hit 18 of 18, answer contains 14 of 18, citation precision 0.880, refusal 3 of 3.
 - CLIP needed a transformers 5.x fix: `get_image_features` now returns a pooling object, not a raw tensor.
+
+## 24 Dec 2026
+
+- Ask: add a portfolio demo surface, not a new retrieval stack.
+- Kept BM25 + MiniLM + CLIP + RRF + rerank + citations + refusal.
+- Added a local ask page on port 8088. Same `/ask` contract. Out-of-corpus questions still refuse.
+- Set aside ColPali, hosted vector DBs, and LLM-as-judge.

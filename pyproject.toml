@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mmrag"
-version = "2.1.0"
+version = "2.2.0"
 description = "Multimodal PDF RAG with hybrid retrieval, citations, and eval."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -34,6 +34,9 @@ mmrag = "mmrag.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+mmrag = ["web/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

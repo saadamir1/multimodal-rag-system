@@ -25,3 +25,10 @@
 - CLIP `pytorch_model.bin` is 605247071 bytes.
 - First CLIP load failed: transformers 5.13 returns `BaseModelOutputWithPooling`. Fixed by reading `pooler_output`.
 - Hybrid eval with dense, CLIP, and rerank loaded: span 18 of 18, contains 14 of 18, citation 0.880, kind 16 of 18, refusal 3 of 3.
+
+## 24 Dec 2026 — ask UI
+
+- Added `src/mmrag/web/index.html` and `GET /`.
+- Serve stays `python -m mmrag.cli serve` on 127.0.0.1:8088.
+- No retrain. Gold scores unchanged.
+- `pytest -q`: 14 passed.

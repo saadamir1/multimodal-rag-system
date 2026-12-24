@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from mmrag.config import Settings
@@ -10,7 +11,8 @@ from mmrag.pipeline import RAGPipeline
 
 settings = Settings.from_env()
 pipeline = RAGPipeline(settings)
-app = FastAPI(title="Multimodal RAG", version="2.1.0")
+app = FastAPI(title="Multimodal RAG", version="2.2.0")
+WEB_DIR = Path(__file__).resolve().parent / "web"
 
 
 class AskBody(BaseModel):
@@ -19,6 +21,11 @@ class AskBody(BaseModel):
 
 class IngestBody(BaseModel):
     folder: str | None = None
+
+
+@app.get("/", response_class=HTMLResponse)
+def home() -> HTMLResponse:
+    return HTMLResponse((WEB_DIR / "index.html").read_text(encoding="utf-8"))
 
 
 @app.get("/health")
