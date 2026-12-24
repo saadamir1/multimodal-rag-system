@@ -4,94 +4,163 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Multimodal RAG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b0d10;
-      --card: #14181e;
-      --text: #eef3f7;
-      --muted: #93a1b0;
-      --line: #2a333d;
-      --accent: #7eb6ff;
-      --good: #8fd4b5;
-      --warn: #e2b56a;
+      color-scheme: light;
+      --paper: #f3efe4;
+      --sheet: #fffdf8;
+      --ink: #1a1712;
+      --muted: #5c564c;
+      --line: #d8d0c0;
+      --cite: #1e4d78;
+      --ask: #c8e86a;
+      --warn: #8a4b12;
+      --good: #1f6b4a;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: "Source Sans 3", "Segoe UI", sans-serif;
+      background:
+        linear-gradient(90deg, transparent 0 46px, rgba(30, 77, 120, 0.08) 46px 47px, transparent 47px),
+        var(--paper);
+      color: var(--ink);
     }
-    main { max-width: 880px; margin: 0 auto; padding: 36px 20px 56px; }
-    .eyebrow { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 8px; }
-    h1 { font-size: 1.85rem; font-weight: 620; margin: 0 0 8px; }
-    .lead { color: var(--muted); margin: 0 0 22px; line-height: 1.5; }
-    form { display: flex; gap: 8px; }
+    .shell {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      padding: 36px 22px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 253, 248, 0.72);
+    }
+    .mark {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.15rem;
+      margin: 0 0 18px;
+    }
+    .rail-label {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+    .rail-item {
+      margin: 0 0 14px;
+      line-height: 1.4;
+      font-size: 0.95rem;
+    }
+    main { max-width: 760px; padding: 42px 28px 56px; }
+    .eyebrow {
+      color: var(--cite);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+      font-weight: 700;
+    }
+    h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 2.35rem;
+      font-weight: 680;
+      margin: 0 0 10px;
+      line-height: 1.15;
+    }
+    .lead { color: var(--muted); margin: 0 0 24px; line-height: 1.55; max-width: 38rem; }
+    form { display: flex; gap: 10px; }
     input[type="text"] {
       flex: 1;
-      background: var(--card);
-      color: var(--text);
+      background: var(--sheet);
+      color: var(--ink);
       border: 1px solid var(--line);
-      border-radius: 12px;
+      border-radius: 4px;
       padding: 13px 14px;
-      font-size: 1rem;
-    }
-    input[type="text"]:focus, button:focus, .chip:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-    button, .chip {
-      border: 0;
-      border-radius: 12px;
-      cursor: pointer;
       font: inherit;
+      font-size: 1.02rem;
     }
+    input[type="text"]:focus, button:focus, .chip:focus { outline: 2px solid var(--cite); outline-offset: 2px; }
+    button, .chip { font: inherit; cursor: pointer; }
     button[type="submit"] {
-      background: var(--accent);
-      color: #081018;
+      background: var(--ask);
+      color: var(--ink);
+      border: 1px solid #9fbf3e;
+      border-radius: 4px;
       padding: 0 18px;
-      font-weight: 650;
+      font-weight: 700;
     }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
     .chip {
       background: transparent;
-      color: var(--text);
+      color: var(--ink);
       border: 1px solid var(--line);
-      padding: 7px 11px;
+      border-radius: 999px;
+      padding: 7px 12px;
     }
     .panel {
-      margin-top: 22px;
-      background: var(--card);
+      margin-top: 24px;
+      background: var(--sheet);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 18px;
+      border-left: 4px solid var(--cite);
+      padding: 20px 20px 16px;
     }
     .meta { color: var(--muted); font-size: 0.88rem; margin: 0 0 10px; }
-    .answer { white-space: pre-wrap; line-height: 1.55; margin: 0; }
+    .answer { white-space: pre-wrap; line-height: 1.65; margin: 0; font-size: 1.05rem; }
     .refuse { color: var(--warn); }
-    h2 { font-size: 0.92rem; margin: 18px 0 8px; color: var(--muted); font-weight: 600; }
-    .hit { border-top: 1px solid var(--line); padding: 10px 0; }
+    h2 {
+      font-size: 0.78rem;
+      margin: 20px 0 8px;
+      color: var(--cite);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .hit { border-top: 1px solid var(--line); padding: 12px 0; }
     .hit:first-of-type { border-top: 0; }
-    .tag { color: var(--good); font-size: 0.8rem; }
-    footer { margin-top: 28px; color: var(--muted); font-size: 0.8rem; }
-    @media (max-width: 640px) { form { flex-direction: column; } button[type="submit"] { padding: 12px; } }
+    .tag { color: var(--good); font-size: 0.8rem; font-weight: 700; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 0.82rem; }
+    @media (max-width: 800px) {
+      .shell { grid-template-columns: 1fr; }
+      aside { border-right: 0; border-bottom: 1px solid var(--line); padding: 22px 20px; }
+      main { padding: 28px 20px 48px; }
+      form { flex-direction: column; }
+      button[type="submit"] { padding: 12px; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <p class="eyebrow">Local demo · NIST PDFs</p>
-    <h1>Multimodal RAG</h1>
-    <p class="lead">Ask a question. The answer cites chunks from text, tables, and figures. Out-of-corpus questions are refused.</p>
-    <form id="ask-form">
-      <input id="query" type="text" name="query" placeholder="Which Functions organize the CSF Core?" minlength="2" required>
-      <button type="submit">Ask</button>
-    </form>
-    <div class="chips">
-      <button class="chip" type="button" data-q="Which Functions organize the CSF Core?">CSF Functions</button>
-      <button class="chip" type="button" data-q="What is the AI RMF?">AI RMF</button>
-      <button class="chip" type="button" data-q="Who won the 1998 world cup?">Out of corpus</button>
-    </div>
-    <section id="result" class="panel" hidden></section>
-    <footer>Saad Amir · hybrid retrieve, citations, refusal</footer>
-  </main>
+  <div class="shell">
+    <aside>
+      <p class="mark">NIST desk</p>
+      <p class="rail-label">Corpus</p>
+      <p class="rail-item">Three public NIST PDFs. Text, tables, and figures.</p>
+      <p class="rail-label">Answer rule</p>
+      <p class="rail-item">Cite the chunk. Refuse questions outside the corpus.</p>
+      <p class="rail-label">Human action</p>
+      <p class="rail-item">Lime Ask is yours. Cited lines come from the documents.</p>
+    </aside>
+    <main>
+      <p class="eyebrow">Local demo · NIST PDFs</p>
+      <h1>Multimodal RAG</h1>
+      <p class="lead">Ask a question. The answer cites chunks from text, tables, and figures. Out-of-corpus questions are refused.</p>
+      <form id="ask-form">
+        <input id="query" type="text" name="query" placeholder="Which Functions organize the CSF Core?" minlength="2" required>
+        <button type="submit">Ask</button>
+      </form>
+      <div class="chips">
+        <button class="chip" type="button" data-q="Which Functions organize the CSF Core?">CSF Functions</button>
+        <button class="chip" type="button" data-q="What is the AI RMF?">AI RMF</button>
+        <button class="chip" type="button" data-q="Who won the 1998 world cup?">Out of corpus</button>
+      </div>
+      <section id="result" class="panel" hidden></section>
+      <footer>Saad Amir · hybrid retrieve, citations, refusal</footer>
+    </main>
+  </div>
   <script>
     const form = document.getElementById("ask-form");
     const query = document.getElementById("query");

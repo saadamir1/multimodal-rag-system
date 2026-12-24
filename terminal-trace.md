@@ -32,3 +32,8 @@
 - Serve stays `python -m mmrag.cli serve` on 127.0.0.1:8088.
 - No retrain. Gold scores unchanged.
 - `pytest -q`: 14 passed.
+
+## 24 Dec 2026 — research desk UI
+
+- Restyled `src/mmrag/web/index.html` as a paper research desk.
+- FastAPI reads the file on each GET. No serve restart needed.

@@ -30,3 +30,4 @@ Saad's notes stay here. Do not delete earlier thoughts.
 - Kept BM25 + MiniLM + CLIP + RRF + rerank + citations + refusal.
 - Added a local ask page on port 8088. Same `/ask` contract. Out-of-corpus questions still refuse.
 - Set aside ColPali, hosted vector DBs, and LLM-as-judge.
+- Ask page restyled as a paper research desk: serif title, citation rail, lime Ask. Same retrieve path.
